@@ -238,7 +238,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
 <script src="maplibre-gl.js"></script>
 <script>
 {
-const R='';const V='1501c';
+const R='';const V='1501f';
 const Z={
  '2.1':{t:'Зона реконструкции жилой застройки',s:'Советские микрорайоны 1970–80-х. До 2050 года этот жилой фонд будет обновляться, важно сохранить характер кварталов.',c:'#D6A84B',f:'#FFE7A6',dom:'old',dl:'советская модернистская застройка',pct:53},
  '2.2':{t:'Зона нового строительства',s:'Современные и запланированные кварталы. Здесь среду ещё можно сформировать с нуля.',c:'#F46643',f:'#FFC5AC',dom:'new',dl:'другие многоквартирные дома',pct:36},
@@ -350,10 +350,11 @@ function toggleL(s){ON[s]=!ON[s];syncSw();if(!ON[s]){if(s==='z'&&curZ){curZ=null
 LI.forEach(i=>i.onchange=()=>toggleL(i.dataset.l));
 secs.forEach(x=>x.querySelector('.sh').onclick=()=>{const s=x.dataset.s;if(x.classList.contains('open')){x.classList.remove('open');x.querySelector('.sh').setAttribute('aria-expanded',false);return}if(location.hash)history.replaceState(null,'',location.pathname+location.search);openS(s)});
 
-/* карта */
+/* карта: подложка дорисована до 72.90–73.88 / 61.125–61.41; дальше отдалять и уводить нельзя */
+const MAXB=[[72.98,61.16],[73.80,61.39]],MINZ=10;
 const map=new maplibregl.Map({container:'map',attributionControl:false,
   style:{version:8,glyphs:'fonts/{fontstack}/{range}.pbf',sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#F3F1EC'}}]},
-  center:[73.42,61.255],zoom:11,pitch:45,bearing:-10,maxPitch:70,dragRotate:true});
+  center:[73.42,61.255],zoom:11,pitch:45,bearing:-10,maxPitch:65,minZoom:MINZ,maxZoom:18.5,dragRotate:true});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
 map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}),'bottom-right');
 const padL=()=>innerWidth>820?{top:60,bottom:60,left:40,right:$('card').hidden?40:390}:{top:30,bottom:30,left:20,right:20};
@@ -417,7 +418,7 @@ function grpProps(id){const g=grp(id),P={...BLD[id].properties};if(g.length<2)re
   const ps=g.map(j=>BLD[j].properties);for(const k of ['y','f','s','m','d','c','u','gb','pf'])if(P[k]==null){const q=ps.find(x=>x[k]!=null);if(q)P[k]=q[k]}
   if(!P.f){const ls=ps.filter(x=>!x.e).map(x=>x.l);if(ls.length){const lo=Math.min(...ls),hi=Math.max(...ls);P.fl=lo===hi?lo+'':lo+'–'+hi}}return P}
 
-const files=['frame','zones','border','water','rivers','forest','streets','city','mkr','districts','cores','nodes','balance','labels','wlabels','prio','t','uzf'];
+const files=['fade','foot','frame','zones','border','water','rivers','forest','streets','city','mkr','districts','cores','nodes','balance','labels','wlabels','prio','t','uzf'];
 let BLD=[],ADDR=[];
 map.on('load',()=>{
  Promise.all(files.map(n=>get(R+n+'.json?v='+V).then(j=>{D[n]=j}))).then(()=>{
@@ -426,9 +427,9 @@ map.on('load',()=>{
   P3.sort((a,b)=>a.i-b.i);['e','m'].forEach(k=>STR[k].forEach(([lab,dn])=>{const fs=D.prio.features.filter(f=>f.properties.name===dn&&!f.properties.pl);if(fs.length)P3.push({k,name:lab,f:fs.length===1?fs[0]:{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:fs.flatMap(f=>f.geometry.coordinates)}}})}));
   P4=D.districts.features.map(f=>({i:f.properties.i,n:f.properties.n,f,core:D.cores.features.some(c=>c.properties.n&&c.properties.n.replace('ё','е').toLowerCase()===f.properties.n.replace('ё','е').toLowerCase())})).sort((a,b)=>a.i-b.i);
   renderP();renderR();
-  const fr=D.frame;map.setMaxBounds([[fr[0]-.05,fr[1]-.02],[fr[2]+.05,fr[3]+.02]]);
+  map.setMaxBounds(MAXB);
   const src=(id,data)=>map.addSource(id,{type:'geojson',data});
-  ['zones','border','water','rivers','forest','streets','city','nodes','districts','cores','prio','t','uzf'].forEach(n=>src(n,D[n]));
+  ['fade','foot','zones','border','water','rivers','forest','streets','city','nodes','districts','cores','prio','t','uzf'].forEach(n=>src(n,D[n]));
   src('hl',{type:'FeatureCollection',features:[]});
   src('lab',{type:'FeatureCollection',features:D.labels.map(([n,c,y,x,a])=>({type:'Feature',properties:{n,c,a},geometry:{type:'Point',coordinates:[x,y]}}))});
   src('wlab',{type:'FeatureCollection',features:D.wlabels.map(([n,y,x])=>({type:'Feature',properties:{n},geometry:{type:'Point',coordinates:[x,y]}}))});
@@ -445,8 +446,10 @@ map.on('load',()=>{
   L({id:'dist-f',type:'fill',source:'districts',paint:{'fill-color':['match',['get','i'],...P4.flatMap(o=>[o.i,col(o.i)]),'#888'],'fill-opacity':.1}});
   L({id:'cores',type:'fill',source:'cores',paint:{'fill-color':'#6B0E1D','fill-opacity':.3}});
   L({id:'nodes-f',type:'fill',source:'nodes',paint:{'fill-color':'#0D4A3A','fill-opacity':.14}});
+  L({id:'foot',type:'line',source:'foot',minzoom:13,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#CFCBC3','line-opacity':['interpolate',['linear'],['zoom'],13,0,14,.9],'line-width':['interpolate',['exponential',1.6],['zoom'],13,.6,16,2.2,18,4]}});
   L({id:'streets',type:'line',source:'streets',filter:['!=',['get','p'],1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['exponential',1.6],['zoom'],11,['match',['get','c'],1,2,2,1,.4],16,['match',['get','c'],1,14,2,8,4]]}});
   L({id:'streets-p',type:'line',source:'streets',filter:['==',['get','p'],1],paint:{'line-color':'#fff','line-opacity':.95,'line-width':['interpolate',['exponential',1.6],['zoom'],11,['match',['get','c'],1,2,2,1,.6],16,['match',['get','c'],1,12,2,7,4]],'line-dasharray':[1.6,1.2]}});
+  L({id:'fade',type:'fill',source:'fade',paint:{'fill-color':'#F3F1EC','fill-opacity':['get','o'],'fill-antialias':false}});
   L({id:'prio',type:'line',source:'prio',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','t'],'m','#0D4A3A','#2A5FA8'],'line-width':['interpolate',['linear'],['zoom'],11,3,16,9],'line-dasharray':['case',['has','pl'],['literal',[1.4,1]],['literal',[1,0]]],'line-opacity':.9}});
   L({id:'dist-l',type:'line',source:'districts',paint:{'line-color':['match',['get','i'],...P4.flatMap(o=>[o.i,col(o.i)]),'#888'],'line-width':2,'line-dasharray':[3,2]}});
   L({id:'nodes-l',type:'line',source:'nodes',paint:{'line-color':'#0D4A3A','line-width':2.2}});
