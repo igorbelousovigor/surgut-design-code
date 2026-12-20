@@ -229,7 +229,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
   <div class="serchip" id="serchip" hidden></div>
   <div class="hint" id="hint">Загрузка карты…</div>
   <div class="mlay"><button class="mlb" id="mlb" aria-expanded="false" aria-controls="mlp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/></svg>Слои</button>
-   <div class="mlp" id="mlp" hidden><label><input type="checkbox" data-m="val">Ценные архитектурные объекты</label><label><input type="checkbox" data-m="vid">Видовые точки</label><label><input type="checkbox" data-m="mkr" checked>Микрорайоны</label><label><input type="checkbox" data-m="year">Год постройки</label><div class="yleg" id="yleg" hidden></div><label><input type="checkbox" data-m="mod">Советский модернизм</label><div class="phf" id="modf" hidden></div><div id="agol" hidden></div><label><input type="checkbox" data-m="border" checked>Граница действия дизайн-кода</label><label><input type="checkbox" data-m="city" checked>Граница города Сургута</label></div></div>
+   <div class="mlp" id="mlp" hidden><label><input type="checkbox" data-m="val">Ценные архитектурные объекты</label><label><input type="checkbox" data-m="vid">Видовые точки</label><label><input type="checkbox" data-m="year">Год постройки</label><div class="yleg" id="yleg" hidden></div><label><input type="checkbox" data-m="mod">Советский модернизм</label><div class="phf" id="modf" hidden></div><label><input type="checkbox" data-m="mkr" checked>Микрорайоны</label><div id="agol" hidden></div><label><input type="checkbox" data-m="border" checked>Граница действия дизайн-кода</label><label><input type="checkbox" data-m="city" checked>Граница города Сургута</label></div></div>
   <div class="mbtn" role="group" aria-label="Вид карты"><button id="b3d" aria-pressed="true">3D</button><button id="b2d" aria-pressed="false">2D</button></div>
   <div class="card" id="card" hidden aria-live="polite"></div>
  </div>
@@ -238,7 +238,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
 <script src="maplibre-gl.js"></script>
 <script>
 {
-const R='';const V='1501m';
+const R='';const V='1501n';
 const Z={
  '2.1':{t:'Зона реконструкции жилой застройки',s:'Советские микрорайоны 1970–80-х. До 2050 года этот жилой фонд будет обновляться, важно сохранить характер кварталов.',c:'#D6A84B',f:'#FFE7A6',dom:'old',dl:'советская модернистская застройка',pct:53},
  '2.2':{t:'Зона нового строительства',s:'Современные и запланированные кварталы. Здесь среду ещё можно сформировать с нуля.',c:'#F46643',f:'#FFC5AC',dom:'new',dl:'другие многоквартирные дома',pct:36},
