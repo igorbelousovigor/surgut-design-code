@@ -238,7 +238,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
 <script src="maplibre-gl.js"></script>
 <script>
 {
-const R='';const V='1500z';
+const R='';const V='1501b';
 const Z={
  '2.1':{t:'Зона реконструкции жилой застройки',s:'Советские микрорайоны 1970–80-х. До 2050 года этот жилой фонд будет обновляться, важно сохранить характер кварталов.',c:'#D6A84B',f:'#FFE7A6',dom:'old',dl:'советская модернистская застройка',pct:53},
  '2.2':{t:'Зона нового строительства',s:'Современные и запланированные кварталы. Здесь среду ещё можно сформировать с нуля.',c:'#F46643',f:'#FFC5AC',dom:'new',dl:'другие многоквартирные дома',pct:36},
@@ -361,7 +361,7 @@ function fit(b,maxZoom){map.fitBounds(b,{padding:padL(),maxZoom:maxZoom||15.5,du
 function home(){if(!D.border)return;const c=map.cameraForBounds(bbox(D.border.features[0].geometry),{padding:padL()});if(c)map.easeTo({center:c.center,zoom:c.zoom+(is3d?.45:0),duration:900})}
 let is3d=true;
 function set3d(on){is3d=on;$('b3d').setAttribute('aria-pressed',on);$('b2d').setAttribute('aria-pressed',!on);
-  map.easeTo({pitch:on?45:0,bearing:on?-10:0,duration:700});if(mapReady)map.setPaintProperty('bld','fill-extrusion-height',on?H:0)}
+  map.easeTo({pitch:on?45:0,bearing:on?-10:0,duration:700});if(mapReady){map.setPaintProperty('bld','fill-extrusion-height',on?H:0);sobPaint()}}
 $('b3d').onclick=()=>set3d(true);$('b2d').onclick=()=>set3d(false);
 const H=['*',['coalesce',['get','l'],1],3.2];
 
@@ -403,11 +403,12 @@ function paint(){if(!mapReady)return;
   map.setPaintProperty('zones-l','line-opacity',ON.z?['match',['get','z'],...Object.keys(Z).flatMap(n=>[n,(!curZ||curZ===n)?1:0]),0]:0);
   if(typeof valSync==='function'&&VAL.length)valSync();
   for(const [id,k] of [['mkr-l','mkr'],['mkr-t','mkr'],['border','border'],['city','city'],['ntc','ntc'],['vid-s','vid'],['vid-p','vid'],['vid-t','vid'],['ago-f','ago'],['ago-b','ago'],['ago-l','ago'],['ago-t','ago']])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',ML[k]?'visible':'none');
-  map.setPaintProperty('bld','fill-extrusion-color',['case',['in',['id'],['literal',selB]],'#21335D',bldColor()]);
+  map.setPaintProperty('bld','fill-extrusion-color',['case',['in',['id'],['literal',selB]],'#21335D',bldColor()]);sobPaint();
   for(const [id,s] of [['nodes-f','p'],['nodes-l','p'],['prio','p'],['uzf-s','p'],['uzf-p','p'],['dist-f','r'],['dist-l','r'],['cores','r'],['dist-t','r']])map.setLayoutProperty(id,'visibility',ON[s]?'visible':'none');
 }
 function setHL(f){if(!mapReady)return;map.getSource('hl').setData({type:'FeatureCollection',features:f?[f]:[]})}
-let selB=[];function setBHL(id){selB=id==null?[]:grp(id);if(mapReady&&map.getLayer('ntc'))map.setPaintProperty('ntc','fill-extrusion-color','#E6E8EC');if(mapReady)map.setPaintProperty('bld','fill-extrusion-color',['case',['in',['id'],['literal',selB]],'#21335D',bldColor()])}
+function sobPaint(){if(!mapReady||!map.getLayer('sobor'))return;map.setPaintProperty('sobor','fill-extrusion-color',selB.includes(14915)?'#21335D':bldColor());const f=is3d;map.setPaintProperty('sobor','fill-extrusion-height',f?['get','h']:0);map.setPaintProperty('sobor','fill-extrusion-base',f?['get','b']:0)}
+let selB=[];function setBHL(id){selB=id==null?[]:grp(id);if(mapReady&&map.getLayer('ntc'))map.setPaintProperty('ntc','fill-extrusion-color','#E6E8EC');if(mapReady)map.setPaintProperty('bld','fill-extrusion-color',['case',['in',['id'],['literal',selB]],'#21335D',bldColor()]);sobPaint()}
 /* секции одного дома: один адрес, рядом друг с другом (до 250 м) */
 const ADG={};
 function grp(id){const f=BLD[id];if(!f)return [id];const a=f.properties.a;if(!a||!ADG[a])return [id];const c=ctr(f.geometry),k=Math.cos(c[1]*Math.PI/180);
@@ -524,7 +525,7 @@ map.on('load',()=>{
     if(MODX.includes(p.a))p.mx=1;if(MODN.includes(p.a))p.mn=1;p.mc=p.gb?'gb':MODT.includes(p.s)?p.s:'other';
     const f={type:'Feature',id:i,properties:p,geometry:{type:'Polygon',coordinates:[ring]}};feats.push(f);BLD.push(f);if(p.s&&p.s!=='Серия не указана')(CNT.s[p.s]=CNT.s[p.s]||new Set()).add(p.a||i);if(p.y)(CNT.y[Math.round(p.y)]=CNT.y[Math.round(p.y)]||new Set()).add(p.a||i);if(p.a)(ADG[p.a]=ADG[p.a]||[]).push(i)});
   map.getSource('bld').setData({type:'FeatureCollection',features:feats});
-  get('sobor.json?v='+V).then(c=>{map.addSource('sobor',{type:'geojson',data:c});map.addLayer({id:'sobor',type:'fill-extrusion',source:'sobor',minzoom:12,paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],12,0,12.8,1]}})}).catch(()=>{});
+  get('sobor.json?v='+V).then(c=>{map.addSource('sobor',{type:'geojson',data:c});map.addLayer({id:'sobor',type:'fill-extrusion',source:'sobor',minzoom:12,paint:{'fill-extrusion-color':bldColor(),'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],12,0,12.8,.72]}});map.on('mouseenter','sobor',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','sobor',()=>map.getCanvas().style.cursor='');sobPaint()}).catch(()=>{});
   get('chim.json?v='+V).then(c=>{map.addSource('chim',{type:'geojson',data:c});map.addLayer({id:'chim',type:'fill-extrusion',source:'chim',minzoom:12,paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],12,0,12.8,.95]}})}).catch(()=>{});
   {const ys=Object.keys(CNT.y).map(Number).filter(y=>y>=1900);YMIN=Math.min(...ys);YMAX=Math.max(...ys);YR=[YMIN,YMAX];initYR()}
   const seen=new Set();BLD.forEach(f=>{const a=f.properties.a;if(a&&!seen.has(a)){seen.add(a);ADDR.push({f,lab:a,n:norm(a)})}});
@@ -577,7 +578,7 @@ map.on('click',e=>{if(!mapReady)return;
   if(ML.vid&&map.getLayer('vid-p')){const v=map.queryRenderedFeatures([[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],{layers:['vid-p']})[0];if(v){eyeView(v);return}}
   const nt=map.getLayer('ntc')&&map.queryRenderedFeatures(e.point,{layers:['ntc']})[0];
   if(nt){setBHL(null);map.setPaintProperty('ntc','fill-extrusion-color',['case',['==',['get','g'],nt.properties.g],'#21335D','#E6E8EC']);placeCard([e.lngLat.lng,e.lngLat.lat],{cs:'планируемый объект'},'НТЦ «Юнити парк»');return}
-  const b=map.queryRenderedFeatures(e.point,{layers:['bld']})[0];
+  const b=map.queryRenderedFeatures(e.point,{layers:['bld']})[0]||(map.getLayer('sobor')&&map.queryRenderedFeatures(e.point,{layers:['sobor']}).length?{id:14915}:null);
   if(b){const f=BLD[b.id];setBHL(b.id);placeCard(ctr(f.geometry),grpProps(b.id),[f.properties.a,f.properties.nm].filter(Boolean).join(' · '));return}
   setBHL(null);
   const box=[[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]];
