@@ -238,7 +238,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
 <script src="maplibre-gl.js"></script>
 <script>
 {
-const R='';const V='1501i';
+const R='';const V='1501k';
 const Z={
  '2.1':{t:'Зона реконструкции жилой застройки',s:'Советские микрорайоны 1970–80-х. До 2050 года этот жилой фонд будет обновляться, важно сохранить характер кварталов.',c:'#D6A84B',f:'#FFE7A6',dom:'old',dl:'советская модернистская застройка',pct:53},
  '2.2':{t:'Зона нового строительства',s:'Современные и запланированные кварталы. Здесь среду ещё можно сформировать с нуля.',c:'#F46643',f:'#FFC5AC',dom:'new',dl:'другие многоквартирные дома',pct:36},
@@ -616,7 +616,7 @@ function eyeView(v){const q=v.properties,[lng,lat]=v.geometry.coordinates,a=q.a*
 /* карточка */
 const card=$('card');
 function closeCard(){card.hidden=true;setBHL(null)}
-function mini(bal){if(!bal)return'';const e=K.filter(([k])=>bal[k]>0);return `<div class="mini">${e.map(([k,,c])=>`<i style="width:${bal[k]}%;background:${c}" data-t="${esc(KN[k])}: ${bal[k]}%"></i>`).join('')}</div><div class="note">${e.sort((a,b)=>bal[b[0]]-bal[a[0]]).slice(0,3).map(([k])=>`${esc(KN[k])} ${bal[k]}%`).join(' · ')}</div>`}
+function mini(bal){if(!bal)return'';const e=K.filter(([k])=>bal[k]>0);return `<div class="mini">${e.map(([k,,c])=>`<i style="width:${bal[k]}%;background:${c}" data-t="${esc(KN[k])}: ${bal[k]}%"></i>`).join('')}</div>`}
 function pano(pt){const c=pt[0].toFixed(6)+','+pt[1].toFixed(6);return 'https://yandex.ru/maps/973/surgut/?ll='+c+'&panorama%5Bpoint%5D='+c+'&l=stv%2Csta&z=17'}
 function placeCard(pt,p,label){
   p=p||{};const zf=find(D.zones,pt),zn=p.z||(zf&&zf.properties.z);
