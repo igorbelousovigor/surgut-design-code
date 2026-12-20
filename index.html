@@ -238,7 +238,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
 <script src="maplibre-gl.js"></script>
 <script>
 {
-const R='';const V='1501f';
+const R='';const V='1501g';
 const Z={
  '2.1':{t:'Зона реконструкции жилой застройки',s:'Советские микрорайоны 1970–80-х. До 2050 года этот жилой фонд будет обновляться, важно сохранить характер кварталов.',c:'#D6A84B',f:'#FFE7A6',dom:'old',dl:'советская модернистская застройка',pct:53},
  '2.2':{t:'Зона нового строительства',s:'Современные и запланированные кварталы. Здесь среду ещё можно сформировать с нуля.',c:'#F46643',f:'#FFC5AC',dom:'new',dl:'другие многоквартирные дома',pct:36},
@@ -446,7 +446,7 @@ map.on('load',()=>{
   L({id:'dist-f',type:'fill',source:'districts',paint:{'fill-color':['match',['get','i'],...P4.flatMap(o=>[o.i,col(o.i)]),'#888'],'fill-opacity':.1}});
   L({id:'cores',type:'fill',source:'cores',paint:{'fill-color':'#6B0E1D','fill-opacity':.3}});
   L({id:'nodes-f',type:'fill',source:'nodes',paint:{'fill-color':'#0D4A3A','fill-opacity':.14}});
-  L({id:'foot',type:'line',source:'foot',minzoom:13,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#CFCBC3','line-opacity':['interpolate',['linear'],['zoom'],13,0,14,.9],'line-width':['interpolate',['exponential',1.6],['zoom'],13,.6,16,2.2,18,4]}});
+  L({id:'foot',type:'line',source:'foot',minzoom:13,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','k'],'c','#DCC3A8','#E6E5E2'],'line-opacity':['interpolate',['linear'],['zoom'],13,0,14,1],'line-width':['interpolate',['exponential',1.6],['zoom'],13,1,16,3.6,18,7]}});
   L({id:'streets',type:'line',source:'streets',filter:['!=',['get','p'],1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['exponential',1.6],['zoom'],11,['match',['get','c'],1,2,2,1,.4],16,['match',['get','c'],1,14,2,8,4]]}});
   L({id:'streets-p',type:'line',source:'streets',filter:['==',['get','p'],1],paint:{'line-color':'#fff','line-opacity':.95,'line-width':['interpolate',['exponential',1.6],['zoom'],11,['match',['get','c'],1,2,2,1,.6],16,['match',['get','c'],1,12,2,7,4]],'line-dasharray':[1.6,1.2]}});
   L({id:'fade',type:'fill',source:'fade',paint:{'fill-color':'#F3F1EC','fill-opacity':['get','o'],'fill-antialias':false}});
