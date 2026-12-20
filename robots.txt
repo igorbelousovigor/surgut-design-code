@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dokument/
+
+Sitemap: https://surgut.8architects.com/sitemap.xml
