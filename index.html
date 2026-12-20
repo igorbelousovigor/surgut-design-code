@@ -238,7 +238,7 @@ ul.reg{margin:4px 0 0;padding-left:18px;font-size:14px}
 <script src="maplibre-gl.js"></script>
 <script>
 {
-const R='';const V='1501k';
+const R='';const V='1501l';
 const Z={
  '2.1':{t:'Зона реконструкции жилой застройки',s:'Советские микрорайоны 1970–80-х. До 2050 года этот жилой фонд будет обновляться, важно сохранить характер кварталов.',c:'#D6A84B',f:'#FFE7A6',dom:'old',dl:'советская модернистская застройка',pct:53},
  '2.2':{t:'Зона нового строительства',s:'Современные и запланированные кварталы. Здесь среду ещё можно сформировать с нуля.',c:'#F46643',f:'#FFC5AC',dom:'new',dl:'другие многоквартирные дома',pct:36},
@@ -267,7 +267,7 @@ const col=i=>'#A6192E';
 const GREY='#D7D9E0';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const bookImg=n=>`${R}img/book${n.slice(2)}.png`;
+const bookImg=n=>`${R}img/book${n.slice(2)}.png?v=${V}`;
 const tip=$('tip');
 const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'};
 const hideTip=()=>tip.style.display='none';addEventListener('scroll',hideTip,true);addEventListener('pointerdown',hideTip,true);
